@@ -62,27 +62,15 @@ func main() {
 		fmt.Println("Service", service)
 
 		if service == "git-receive-pack" {
-			r := RefsInfoSmartReply{
-				Service: "git-receive-pack",
-				Refs:    []Ref{},
-				Capabilities: []Capability{
-					AgentCap{Agent: WenonahAgentString},
-				},
-				IsSha1: true,
-			}
-
-			m := r.ToMessage()
-
-			w.Header().Set("Content-Type", "application/x-git-receive-pack-advertisement")
-			w.WriteHeader(http.StatusOK)
-			w.Write(m.ToBytes())
-
+			RefInfoRecvPackHandler{}.ServeHTTP(w, r)
 			return
 		}
 
-		w.WriteHeader(http.StatusNotImplemented)
-		w.Write([]byte("Not implemented"))
+		notImplemented().ServeHTTP(w, r)
+		return
 	})
+
+	mux.Handle("/git-receive-pack", RecvPackHandler{})
 
 	// # service=git-upload-pack
 
