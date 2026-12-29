@@ -10,13 +10,13 @@ import (
 // Module for creating git packets
 
 type PktLine interface {
-	marker()
+	pktMarker()
 	ToBytes() []byte
 }
 
 type FlushPkt struct{}
 
-func (FlushPkt) marker() {}
+func (FlushPkt) pktMarker() {}
 func (FlushPkt) ToBytes() []byte {
 	return []byte("0000")
 }
@@ -36,7 +36,7 @@ type DataPkt struct {
 	Data []byte
 }
 
-func (DataPkt) marker() {}
+func (DataPkt) pktMarker() {}
 func (d DataPkt) ToBytes() []byte {
 	lengthBytes := []byte(fmt.Sprintf("%04x", len(d.Data)+4))
 
@@ -70,7 +70,7 @@ type ErrPkt struct {
 	Message string
 }
 
-func (ErrPkt) marker() {}
+func (ErrPkt) pktMarker() {}
 func (e ErrPkt) ToBytes() []byte {
 	data := fmt.Sprintf("ERR %s", e.Message)
 	dp := DataPkt{
@@ -84,5 +84,5 @@ type rawPkt struct {
 	bytes []byte
 }
 
-func (rawPkt) marker()           {}
+func (rawPkt) pktMarker()        {}
 func (r rawPkt) ToBytes() []byte { return r.bytes }

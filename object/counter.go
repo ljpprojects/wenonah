@@ -1,4 +1,4 @@
-package pack
+package object
 
 import "io"
 

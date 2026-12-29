@@ -1,11 +1,12 @@
 package main
 
 import (
+	"encoding/hex"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
-	"wenonah/pack"
+	"wenonah/object"
 	"wenonah/pktline"
 )
 
@@ -185,7 +186,7 @@ func (RecvPackHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	pf, err := pack.PackFileFromBytes(ureq.PackData)
+	pf, err := object.PackFileFromBytes(ureq.PackData, true)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		fmt.Println("ERROR PARSING PACKFILE:", err)
@@ -204,11 +205,19 @@ func (RecvPackHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	fmt.Println("Object count: ", pf.Header.ObjCount)
 
 	for _, entry := range pf.Entries {
-		fmt.Println("Entry kind: ", entry.Kind)
+		fmt.Println("Entry kind: ", entry.Object.ObjectKind())
 		fmt.Println("Entry length: ", entry.Length)
 		fmt.Println("--- Entry data ---")
-		fmt.Println(string(entry.DecompressedData))
+
+		if blob, ok := entry.Object.(object.BlobObject); ok {
+			fmt.Println(string(blob.BlobData))
+			fmt.Printf("Object ID: %x\n", object.ComputeObjId(blob, true))
+		} else if refDelta, ok := entry.Object.(object.RefDeltaObject); ok {
+			fmt.Println("Base object ID", hex.EncodeToString(refDelta.BaseObjId))
+		}
 	}
+
+	// efbfbdefbfbdefbfbd7d7befbfbdefbfbdefbfb
 
 	w.WriteHeader(http.StatusNotImplemented)
 	w.Write([]byte("Not implemented"))
