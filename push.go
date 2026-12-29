@@ -207,17 +207,22 @@ func (RecvPackHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	for _, entry := range pf.Entries {
 		fmt.Println("Entry kind: ", entry.Object.ObjectKind())
 		fmt.Println("Entry length: ", entry.Length)
-		fmt.Println("--- Entry data ---")
 
 		if blob, ok := entry.Object.(object.BlobObject); ok {
+			fmt.Println("--- Blob data ---")
 			fmt.Println(string(blob.BlobData))
 			fmt.Printf("Object ID: %x\n", object.ComputeObjId(blob, true))
 		} else if refDelta, ok := entry.Object.(object.RefDeltaObject); ok {
 			fmt.Println("Base object ID", hex.EncodeToString(refDelta.BaseObjId))
+		} else if tree, ok := entry.Object.(object.TreeObject); ok {
+			fmt.Println("--- Tree entries ---")
+			for _, entry := range tree.Entries {
+				fmt.Printf("\t%06o %s [%s]\n", entry.Mode, entry.Name, hex.EncodeToString(entry.ObjId))
+			}
 		}
-	}
 
-	// efbfbdefbfbdefbfbd7d7befbfbdefbfbdefbfb
+		fmt.Println()
+	}
 
 	w.WriteHeader(http.StatusNotImplemented)
 	w.Write([]byte("Not implemented"))
