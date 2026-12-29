@@ -5,6 +5,7 @@ import (
 	"compress/zlib"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 )
 
@@ -23,6 +24,7 @@ func (t TreeEntry) ToBytes() []byte {
 	}
 
 	arr = append(arr, []byte(ms)...)
+	arr = append(arr, ' ')
 
 	arr = append(arr, []byte(t.Name)...)
 	arr = append(arr, 0)
@@ -82,10 +84,16 @@ type TreeObject struct {
 }
 
 func (TreeObject) objectMarker()                 {}
-func (TreeObject) ObjectKind() ObjKind           { return BlobObjKind }
+func (TreeObject) ObjectKind() ObjKind           { return TreeObjKind }
 func (TreeObject) NoncompressibleHeader() []byte { return []byte{} } // All blob data is compressed
 func (t TreeObject) CompressibleBody() []byte {
 	body := make([]byte, 0)
+
+	sorted := slices.IsSortedFunc(t.Entries, func(a TreeEntry, b TreeEntry) int {
+		return strings.Compare(a.Name, b.Name)
+	})
+	fmt.Println("ENTRIES ARE SORTED: ", sorted)
+
 	for _, entry := range t.Entries {
 		body = append(body, entry.ToBytes()...)
 	}
@@ -114,9 +122,7 @@ func TreeObjFromBytes(data []byte, isSha1 bool) (TreeObject, uint, error) {
 	for i := uint(0); i < uint(len(dcBytes)); {
 		entry, r, err := TreeEntryFromBytes(dcBytes[i:], isSha1)
 		i += r
-		fmt.Println(string(dcBytes[i : i+48]))
 		if err != nil {
-			//break
 			return TreeObject{}, read, err
 		}
 

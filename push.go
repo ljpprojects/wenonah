@@ -211,7 +211,7 @@ func (RecvPackHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		if blob, ok := entry.Object.(object.BlobObject); ok {
 			fmt.Println("--- Blob data ---")
 			fmt.Println(string(blob.BlobData))
-			fmt.Printf("Object ID: %x\n", object.ComputeObjId(blob, true))
+			fmt.Printf("Blob ID: %x\n", object.ComputeObjId(blob, true))
 		} else if refDelta, ok := entry.Object.(object.RefDeltaObject); ok {
 			fmt.Println("Base object ID", hex.EncodeToString(refDelta.BaseObjId))
 		} else if tree, ok := entry.Object.(object.TreeObject); ok {
@@ -219,6 +219,8 @@ func (RecvPackHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 			for _, entry := range tree.Entries {
 				fmt.Printf("\t%06o %s [%s]\n", entry.Mode, entry.Name, hex.EncodeToString(entry.ObjId))
 			}
+
+			fmt.Printf("Tree ID: %x\n", object.ComputeObjId(tree, true))
 		}
 
 		fmt.Println()
