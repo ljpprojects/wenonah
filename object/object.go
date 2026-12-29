@@ -81,6 +81,14 @@ func ObjectEntryFromBytes(data []byte, isSha1 bool) (ObjectEntry, uint, error) {
 		}
 
 		return ObjectEntry{Object: obj}, read, nil
+	} else if objKind == CommitObjKind {
+		obj, r, err := CommitObjFromBytes(data[n:], isSha1)
+		read += r
+		if err != nil {
+			return ObjectEntry{}, read, err
+		}
+
+		return ObjectEntry{Object: obj}, read, nil
 	}
 
 	csReader := countingReader{r: bytes.NewReader(data[n:])}

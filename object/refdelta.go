@@ -8,7 +8,7 @@ import (
 )
 
 type RefDeltaObject struct {
-	BaseObjId         []byte
+	BaseObjId         ObjectId
 	BaseSize          uint64
 	ReconstructedSize uint64
 	Instructions      []DeltaInst
@@ -17,7 +17,7 @@ type RefDeltaObject struct {
 func (RefDeltaObject) objectMarker()       {}
 func (RefDeltaObject) ObjectKind() ObjKind { return RefDeltaObjKind }
 
-func (r RefDeltaObject) NoncompressibleHeader() []byte { return r.BaseObjId } // This is directly prepended to the compressed body
+func (r RefDeltaObject) NoncompressibleHeader() []byte { return r.BaseObjId.Bytes() } // This is directly prepended to the compressed body
 func (r RefDeltaObject) CompressibleBody() []byte {
 	body := make([]byte, 0)
 
@@ -38,7 +38,7 @@ func RefDeltaObjFromBytes(data []byte, isSha1 bool) (RefDeltaObject, uint, error
 		idEnd = 20
 	}
 
-	baseObjId := data[:idEnd]
+	baseObjId, _ := ObjectIdFromBytes(data[:idEnd], isSha1)
 	read += uint(idEnd)
 
 	csReader := countingReader{r: bytes.NewReader(data[idEnd:])}

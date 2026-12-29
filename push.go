@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/hex"
 	"fmt"
 	"io"
 	"net/http"
@@ -211,16 +210,23 @@ func (RecvPackHandler) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		if blob, ok := entry.Object.(object.BlobObject); ok {
 			fmt.Println("--- Blob data ---")
 			fmt.Println(string(blob.BlobData))
-			fmt.Printf("Blob ID: %x\n", object.ComputeObjId(blob, true))
+			fmt.Printf("Blob ID: %s\n", object.ComputeObjId(blob, true).HexString())
 		} else if refDelta, ok := entry.Object.(object.RefDeltaObject); ok {
-			fmt.Println("Base object ID", hex.EncodeToString(refDelta.BaseObjId))
+			fmt.Println("Base object ID", refDelta.BaseObjId.HexString())
 		} else if tree, ok := entry.Object.(object.TreeObject); ok {
 			fmt.Println("--- Tree entries ---")
 			for _, entry := range tree.Entries {
-				fmt.Printf("\t%06o %s [%s]\n", entry.Mode, entry.Name, hex.EncodeToString(entry.ObjId))
+				fmt.Printf("\t%06o %s [%s]\n", entry.Mode, entry.Name, entry.ObjId.HexString())
 			}
 
-			fmt.Printf("Tree ID: %x\n", object.ComputeObjId(tree, true))
+			fmt.Printf("Tree ID: %s\n", object.ComputeObjId(tree, true).HexString())
+		} else if commit, ok := entry.Object.(object.CommitObject); ok {
+			fmt.Println("Commit author: ", commit.Author.ToString())
+			fmt.Println("Commit tree: ", commit.Tree.HexString())
+			fmt.Println("--- Commit compressible body ---")
+			fmt.Println(string(commit.CompressibleBody()))
+
+			fmt.Printf("Commit ID: %s\n", object.ComputeObjId(commit, true).HexString())
 		}
 
 		fmt.Println()

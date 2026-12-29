@@ -12,7 +12,7 @@ import (
 type TreeEntry struct {
 	Mode  uint
 	Name  string
-	ObjId []byte
+	ObjId ObjectId
 }
 
 func (t TreeEntry) ToBytes() []byte {
@@ -29,7 +29,7 @@ func (t TreeEntry) ToBytes() []byte {
 	arr = append(arr, []byte(t.Name)...)
 	arr = append(arr, 0)
 
-	arr = append(arr, t.ObjId...)
+	arr = append(arr, t.ObjId.Bytes()...)
 
 	return arr
 }
@@ -69,13 +69,13 @@ func TreeEntryFromBytes(data []byte, isSha1 bool) (TreeEntry, uint, error) {
 		idLen = 20
 	}
 
-	hash := data[read : read+idLen]
+	id, _ := ObjectIdFromBytes(data[read:read+idLen], isSha1)
 	read += idLen
 
 	return TreeEntry{
 		Mode:  mode,
 		Name:  name.String(),
-		ObjId: hash,
+		ObjId: id,
 	}, read, nil
 }
 

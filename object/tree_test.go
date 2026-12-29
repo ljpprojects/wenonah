@@ -3,13 +3,12 @@ package object
 import (
 	"bytes"
 	"compress/zlib"
-	"encoding/hex"
 	"fmt"
 	"testing"
 )
 
 func TestTreeReconstruction(t *testing.T) {
-	zeroIdSha1 := make([]byte, 20)
+	zeroIdSha1, _ := ObjectIdFromBytes(make([]byte, 20))
 
 	original := TreeObject{
 		Entries: []TreeEntry{
@@ -34,12 +33,12 @@ func TestTreeReconstruction(t *testing.T) {
 
 	fmt.Println("--- Original tree entries ---")
 	for _, entry := range original.Entries {
-		fmt.Printf("\t%06o %s\t%s\n", entry.Mode, entry.Name, hex.EncodeToString(entry.ObjId))
+		fmt.Printf("\t%06o %s\t%s\n", entry.Mode, entry.Name, entry.ObjId.HexString())
 	}
 
 	fmt.Println()
 	fmt.Println("--- Reconstructed tree entries ---")
 	for _, entry := range reconstructed.Entries {
-		fmt.Printf("\t%06o %s\t%s\n", entry.Mode, entry.Name, hex.EncodeToString(entry.ObjId))
+		fmt.Printf("\t%06o %s\t%s\n", entry.Mode, entry.Name, entry.ObjId.HexString())
 	}
 }
