@@ -1,85 +1,69 @@
-# Wenonah
+<p align="center">
+  <img src="logo.svg" alt="Wenonah Logo (weird 3D thingy, you're not missing out on anything)" width="150" />
+</p>
 
-Wenonah is a basic Git remote built in Go. It is designed for you (and others
-who you give access) to push changes, and for anyone to pull them. Obviously
-you self host a server, don't trust me with your secrets, no less a big
-centralised server! What's that? This code is on one of those? Who do you think
-I am, Linus L. Torvalds? Why would I only host the source using the product, and
-not some other one owned by Microsoft?
+<h1 align="center">Wenonah</h1>
 
-It does not depend on git! It's a git remote that is fully independent from
-git! Fully independent from that stinking, god-awful, well-established,
-well-maintained, reliable codebase...! Instead, you get to have a codebase
-based off HOPES and DREAMS! Why install git AND Wenonah, when Wenonah can do it
-all? That's right, I am **_CHOOSING_ not to** rely on `libgit2` (or whatever
-the Go binding of it is)
 
-That's right, I hardly know what I'm doing, I've barely ever used Go! Why is
-there so much useful stuff built in to the standard  library, it's weird, why
-don't I need a dependency for zlib, a dependency for  hex, a dependency for
-HTTP, and more??? Yes I do use Rust a lot, how could you tell?
+
+Wenonah is a basic Git remote built in Go. It is designed so that you control
+exactly who has access to push changes, while still allowing anyone to pull your
+code.
+
+It's core defining feature (and weakness?) is that it does not depend on
+`libgit2` or `git` at all. Instead of a wonderful, well maintained, and
+reliable codebase, you get my code (written in a language I have incredibly
+little experience in)
+
+My opinion on Go is that the standard library is INCREDIBLY generous, this only has 
 
 ## PROGRESS
 
-We can serve an empty refspec... for pushes only... 
+Everything is this README is currently speculative. The most we can currently
+do is advertise an empty refspec and parse trees, blobs, ref deltas, and commits.
 
-We can read the contents of /git-receive-pack requests (sort of...)
+## Access Control
+
+Wenonah requires that push certificates are sent on push. You can also
+configure a repo to require signed commits.
+
+The server's configuration allows you to specify a master list of signing keys
+to accept. When you push to the Wenonah remote, it ensures that the push
+certificate is signed by one of those keys. You can also configure a repo to
+reject new commits that are unsigned at any time (this is the default behaviour
+on creation).
+
+### Private Repositories
+
+You can also make a private repo, which allows you to control who can pull and
+read from that repo. To do this, Wenonah requires an `Authorization: Basic`
+header for all that repo's endpoints.
+
+First, you receive a challenge from the Wenonah server, and then sign it with
+your authorised key and send that back to the server. The server then verifies
+the signature and creates a token that expires after the specified time, associated with the key used to sign the challenge.
 
 ```
-Service git-receive-pack
-PF DATA LEN 433
-KIND 1
-READ:  334 | i: 346
-KIND 2
-READ:  49 | i: 395
-KIND 3
-READ:  18 | i: 413
-Command: [OLD] 0000000000000000000000000000000000000000 [NEW] e3d531ebd4d1623f029cc0c9f6bc5ffc07e064dc [NAME] refs/heads/main
-Object count:  3
-Entry kind:  1
-Entry length:  464
---- Entry data ---
-tree 0985504255cfe8375477054d496241318051fdb0
-author ljpprojects <owner@ljpprojects.org> 1798433805 +1100
-committer ljpprojects <owner@ljpprojects.org> 1798433805 +1100
-gpgsig -----BEGIN PGP SIGNATURE-----
- 
- iJEEABYKADkWIQSmbRJrV6xvqvefgPoKQzdQIHK0BwUCazHsDRsUgAAAAAAEAA5t
- YW51MiwyLjUrMS4xMiwwLDMACgkQCkM3UCBytAfoFQD+PpyihM/eJbYR2PBYHB3g
- WhBRJKmAwsnjsrkuiUrgeFIBAIU5mlKn3Jk7H60OcVu1oIw24FnOBm8WCvipoSFG
- hPoJ
- =tEc6
- -----END PGP SIGNATURE-----
-
-initial commit
-
-Entry kind:  2
-Entry length:  38
---- Entry data ---
-100644 README.txt��     |U��}��+M��"
-Entry kind:  3
-Entry length:  9
---- Entry data ---
-Hello :)
+$ wenonah auth-token --max-age 90d
+VJo+B9eSS/h1ViuHIiKMFuii0egG+eQmLLVueSyLUloG
 ```
 
-WOWIE!!! LOOK AT ALL THAT OUTPUT!!! NO IT DOESN'T SUPPORT DELTAS YET, WHY DO YOU
-ASK? DID YOU THINK I WAS TESTING IT ON A FRESH REPO WITH ONE FILE BECAUSE I
-WANTED TO??
+Then when git prompts you for a username and password on a push/pull to a
+private repo, use your authorised key's long key ID as the username and the
+token you just received as the password.
 
-That's it! Don't you see how new this repo is?
+A header of this form will then be sent with each request to the Wenonah remote:
 
-## CODE QUALITY
+`Authorization: Basic BASE64(<LONG KEY ID>:<TOKEN>)`
 
-PLEASE PLEASE PLEASE PLEASE PLEASE **DO NOT** USE THIS FOR ANYTHING IMPORTANT
-YET (maybe ever?), I DO NOT WRITE GO CODE, I WRITE RUST CODE WITH GO SYNTAX, I
-HAVE NO CLUE WHAT IS IDIOMATIC FOR GO, AND I DIDN'T BOTHER TO LEARN IT FOR THIS.
+e.g.
 
-I miss ADTs :(
+```
+Authorization: Basic QTY2RDEyNkI1N0FDNkZBQUY3OUY4MEZBMEE0MzM3NTAyMDcyQjQwNzpWSm8rQjllU1MvaDFWaXVISWlLTUZ1aWkwZWdHK2VRbUxMVnVlU3lMVWxvRw==
+```
 
-...
+---
 
-IS WHAT I WOULD SAY IF I WASN'T A FUCKING DIPSHIT!!!!
+<img src="gradlogo.svg" width="100"  alt="The ljpprojects logo, Ragdan kavacem"/>
 
-WORKING CODE IS GOOD CODE, AND THIS CODE SURE WORKS IN ALL THE CASES I HAVE
-CHERRY-PICKED TO MAKE THAT STATEMENT TRUE!!
+By [ljpprojects](https://ljpprojects.org)

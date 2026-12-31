@@ -1,0 +1,45 @@
+---
+address: localhost:9664
+web-client-enabled: true
+enable-ctl-routes: true
+
+# There is a builtin keyring 'any' which does not actually check keys
+keyrings:
+  - id: "main"
+    secret-keys: ./rings/main.skr # Secret keys
+
+    # Public keyring file. The names associated with each key are used as the
+    # human-readable names
+    public-keys: ./rings/main.pkr
+
+repo-defaults:
+  object-format: sha256
+  actions-enabled: true
+  reqire-signed-commits: true
+
+  # Keyring to force pushes (and commits if enabled) to be signed by, or "any"
+  # to allow anyone to write to this repo (not recommended)
+  write-control: "main"
+
+  # If set to a keyring other than "any", require basic HTTP auth to access this
+  # repo's endpoints (allowing only tokens associated with a key in the
+  # specified ring)
+  read-control: "main"
+
+# This is optional, if it is not specified then Wenonah uses HTTP
+tls:
+  cert-file: "./tls/server.crt"
+  privkey-file: "./tls/priv.pem"
+
+db:
+  # How many open connections there can be at any one time. Default is 4
+  max-open-conns: 4
+
+  # How many idle connections there can be at any one time. Default is 4
+  max-idle-conns: 4
+
+  # Max connection lifetime. Default is 180s (3 minutes)
+  conn-max-lifetime: 180
+
+  # Max time for connection to sit idle.  Default is 180s (3 minutes)
+  idle-max-time: 180
