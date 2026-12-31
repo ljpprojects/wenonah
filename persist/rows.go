@@ -32,16 +32,16 @@ type BlobsRow struct {
 }
 
 type TreesRow struct {
-	repo uint64
-	id   []byte
+	Repo uint64
+	Id   []byte
 }
 
 type TreeEntriesRow struct {
-	repo   uint64
-	tree   []byte
-	object []byte
-	mode   int
-	name   string
+	Repo   uint64
+	Tree   []byte
+	Object []byte
+	Mode   int
+	Name   string
 }
 
 type CommitsRow struct {

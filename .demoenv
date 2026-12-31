@@ -1,1 +1,4 @@
-DSN=root:goldendabloon@tcp(localhost)/wenonah_test
+# Wenonah does not use .env files, rather, it just reads directly from the OS
+# environment variables
+
+DSN=root:goldendabloon@tcp(localhost)/wenonah

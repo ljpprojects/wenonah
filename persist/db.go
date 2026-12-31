@@ -4,8 +4,6 @@ import (
 	"database/sql"
 	"errors"
 	"time"
-
-	"github.com/ProtonMail/gopenpgp/v3/crypto"
 )
 
 var db *sql.DB
@@ -31,29 +29,6 @@ func DbInit(dsn string) error {
 
 var FetchNoSuchObjectError = errors.New("fetch: no such object")
 
-func FetchAuthorisedKeyInfo(key *crypto.Key) (BlobsRow, error) {
-	fingerprint := key.GetFingerprintBytes()
-	key.GetPublicKey()
-
-	q := "select pubkey, algorithm, nickname from blobs where repo = ? and id = ?"
-	row := db.QueryRow(q, repo, id)
-	blobRow := BlobsRow{
-		repo: repo,
-		id:   id,
-	}
-
-	// A66D126B57AC6FAAF79F80FA0A4337502072B407
-
-	err := row.Scan(&blobRow.content)
-	if errors.Is(err, sql.ErrNoRows) {
-		return BlobsRow{}, FetchNoSuchObjectError
-	} else if err != nil {
-		return BlobsRow{}, err
-	}
-
-	return blobRow, nil
-}
-
 func FetchBlob(repo uint64, id []byte) (BlobsRow, error) {
 	q := "select content from blobs where repo = ? and id = ?"
 	row := db.QueryRow(q, repo, id)
@@ -70,4 +45,22 @@ func FetchBlob(repo uint64, id []byte) (BlobsRow, error) {
 	}
 
 	return blobRow, nil
+}
+
+func FetchCommit(repo uint64, id []byte) (CommitsRow, error) {
+	q := "select tree, author, committer, message, gpgsig from commits where repo = ? and id = ?"
+	row := db.QueryRow(q, repo, id)
+	commitsRow := CommitsRow{
+		repo: repo,
+		id:   id,
+	}
+
+	err := row.Scan(&commitsRow.tree, &commitsRow.author, &commitsRow.committer, &commitsRow.message, &commitsRow.gpgsig)
+	if errors.Is(err, sql.ErrNoRows) {
+		return CommitsRow{}, FetchNoSuchObjectError
+	} else if err != nil {
+		return CommitsRow{}, err
+	}
+
+	return commitsRow, nil
 }
